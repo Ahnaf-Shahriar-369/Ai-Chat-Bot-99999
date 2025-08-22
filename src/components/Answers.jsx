@@ -41,9 +41,9 @@ const Answer = ({ ans, totalResult, index,type }) => {
     return (
         <>
             {
-                index == 0 && totalResult > 1 ? <span className="pt-2 text-xl block text-white">{answer}</span> :
-                    heading ? <span className={"pt-2 text-lg block text-white"} >{answer}</span>
-                        : <span className={type=='q'?'pl-1':'pl-5'} >
+                index == 0 && totalResult > 1 ? <span className="text-lg font-semibold block dark:text-white text-zinc-800">{answer}</span> :
+                    heading ? <span className={"text-base font-medium block dark:text-white text-zinc-800"} >{answer}</span>
+                        : <span className={type=='q'?'':'text-sm'} >
                             <ReactMarkdown components={renderer} >{answer}</ReactMarkdown>
                         </span>
             }
