@@ -1,53 +1,183 @@
-function RecentSearch({recentHistory, setRecentHistory,setSelectedHistory}) {
+"use client"
 
-    const clearHistory = () => {
-        localStorage.clear();
-        setRecentHistory([])
-      }
+import { useState } from "react"
 
-    const clearSelectedHistory=(selectedItem)=>{
-        let history = JSON.parse(localStorage.getItem('history'));
-        console.log(history);
-       history= history.filter((item)=>{
-           if(item!=selectedItem){
-            return item
-           }
-        })
-        setRecentHistory(history)
-        localStorage.setItem('history',JSON.stringify(history));
-        console.log(history);
-        
+function RecentSearch({
+  
+  setRecentHistory,
+  
+  darkMode,
+  setDarkMode,
+  sidebarExpanded,
+  setSidebarExpanded,
+}) {
+  const [isExpanded, setIsExpanded] = useState(sidebarExpanded || true)
+
+//   const clearHistory = () => {
+//     localStorage.clear()
+//     setRecentHistory([])
+//   }
+
+//   const clearSelectedHistory = (selectedItem) => {
+//     let history = JSON.parse(localStorage.getItem("history"))
+//     history = history.filter((item) => {
+//       if (item != selectedItem) {
+//         return item
+//       }
+//     })
+//     setRecentHistory(history)
+//     localStorage.setItem("history", JSON.stringify(history))
+//   }
+
+  const toggleSidebar = () => {
+    const newState = !isExpanded
+    setIsExpanded(newState)
+    if (setSidebarExpanded) {
+      setSidebarExpanded(newState)
     }
+  }
 
-    return (
-        <>
-            <div className='col-span-1 dark:bg-zinc-800/90 bg-white/90 backdrop-blur-sm border-r border-gray-200 dark:border-zinc-700 pt-6 shadow-lg'>
-                <h1 className='text-xl dark:text-white text-zinc-800 flex text-center justify-center items-center gap-2 px-4 mb-4'>
-                    <span className='font-semibold'>Recent Search</span>
-                    <button onClick={clearHistory} className='cursor-pointer p-1 rounded-md hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors group'>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="currentColor" className='text-gray-500 group-hover:text-red-500 transition-colors'>
-                            <path d="M312-144q-29.7 0-50.85-21.15Q240-186.3 240-216v-480h-48v-72h192v-48h192v48h192v72h-48v479.57Q720-186 698.85-165T648-144H312Zm336-552H312v480h336v-480ZM384-288h72v-336h-72v336Zm120 0h72v-336h-72v336ZM312-696v480-480Z" />
-                        </svg>
-                    </button>
-                </h1>
-                <ul className='text-left overflow-auto mt-2 px-2'>
-                    {
-                        recentHistory && recentHistory.map((item, index) => (
-                            <div key={index} className="flex justify-between items-center py-2 px-2 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-700/50 transition-colors group">
-                                <li onClick={() => setSelectedHistory(item)} className='w-full text-left truncate dark:text-zinc-300 text-zinc-700 cursor-pointer group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors text-sm' >{item}</li>
-                                <button onClick={()=>clearSelectedHistory(item)} className='cursor-pointer p-1 rounded-md hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors opacity-0 group-hover:opacity-100'>
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" fill="currentColor" className='text-gray-400 hover:text-red-500 transition-colors'>
-                                        <path d="M312-144q-29.7 0-50.85-21.15Q240-186.3 240-216v-480h-48v-72h192v-48h192v48h192v72h-48v479.57Q720-186 698.85-165T648-144H312Zm336-552H312v480h336v-480ZM384-288h72v-336h-72v336Zm120 0h72v-336h-72v336ZM312-696v480-480Z" />
-                                    </svg>
-                                </button>
-                            </div>
-                        ))
-                    }
-                </ul>
-            </div>
-        </>
-    )
+  const toggleDarkMode = () => {
+    setDarkMode(darkMode === "dark" ? "light" : "dark")
+  }
 
+  const startNewChat = () => {
+    setRecentHistory([])
+    // Clear current conversation if needed
+    window.location.reload()
+  }
+
+  return (
+    <div
+      className={`fixed left-0 top-0 h-full z-10 ${isExpanded ? "w-64 sm:w-80" : "w-16"} 
+        ${darkMode === "dark" ? "bg-zinc-900 border-zinc-700" : "bg-gray-100 border-gray-300"} 
+        border-r transition-all duration-300 ease-in-out flex flex-col shadow-lg min-h-screen`}
+    >
+      <div
+        className={`p-3 sm:p-4 border-b ${darkMode === "dark" ? "border-zinc-700" : "border-gray-300"} flex items-center ${isExpanded ? "justify-between" : "justify-center"}`}
+      >
+        <button
+          onClick={toggleSidebar}
+          className={`w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-200 transform hover:scale-110 active:scale-95
+            ${
+              darkMode === "dark"
+                ? "text-gray-300 hover:text-white hover:bg-zinc-700 active:bg-zinc-600"
+                : "text-gray-600 hover:text-gray-900 hover:bg-gray-200 active:bg-gray-300"
+            }`}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="transition-transform duration-200"
+          >
+            <path
+              d="M3 12H21M3 6H21M3 18H21"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        {isExpanded && (
+          <button
+            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-200 transform hover:scale-110 active:scale-95
+              ${
+                darkMode === "dark"
+                  ? "text-gray-300 hover:text-white hover:bg-zinc-700 active:bg-zinc-600"
+                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-200 active:bg-gray-300"
+              }`}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2" />
+              <path
+                d="m21 21-4.35-4.35"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
+      </div>
+
+      <div className="p-3 sm:p-4">
+        <button
+          onClick={startNewChat}
+          className={`w-full flex items-center gap-3 rounded-lg p-2 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]
+            ${
+              darkMode === "dark"
+                ? "text-gray-300 hover:text-white hover:bg-zinc-700 active:bg-zinc-600"
+                : "text-gray-600 hover:text-gray-900 hover:bg-gray-200 active:bg-gray-300"
+            }`}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="transition-transform duration-200 group-hover:rotate-90"
+          >
+            <path
+              d="M12 5V19M5 12H19"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          {isExpanded && <span className="text-sm font-medium">New chat</span>}
+        </button>
+      </div>
+
+      <div className="flex-1"></div>
+
+      <div className={`p-3 sm:p-4 border-t ${darkMode === "dark" ? "border-zinc-700" : "border-gray-300"}`}>
+        <button
+          onClick={toggleDarkMode}
+          className={`w-full flex items-center gap-3 rounded-lg p-2 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] group
+            ${
+              darkMode === "dark"
+                ? "text-gray-300 hover:text-white hover:bg-zinc-700 active:bg-zinc-600"
+                : "text-gray-600 hover:text-gray-900 hover:bg-gray-200 active:bg-gray-300"
+            }`}
+        >
+          <div className="transition-transform duration-300 group-hover:rotate-12">
+            {darkMode === "dark" ? (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="5" stroke="currentColor" strokeWidth="2" />
+                <path
+                  d="M12 1V3M12 21V23M4.22 4.22L5.64 5.64M18.36 18.36L19.78 19.78M1 12H3M21 12H23M4.22 19.78L5.64 18.36M18.36 5.64L19.78 4.22"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
+          </div>
+          {isExpanded && (
+            <span className="text-sm font-medium">{darkMode === "dark" ? "Light mode" : "Dark mode"}</span>
+          )}
+        </button>
+      </div>
+    </div>
+  )
 }
 
 export default RecentSearch

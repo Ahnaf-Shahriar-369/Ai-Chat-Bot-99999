@@ -1,16 +1,20 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import './App.css'
-import { URL } from './constants';
-import RecentSearch from './components/RecentSearch';
-import QuestionAnswer from './components/QuestionAnswer';
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import "./App.css"
+import { URL } from "./constants"
+import RecentSearch from "./components/RecentSearch"
+import QuestionAnswer from "./components/QuestionAnswer"
 
 function App() {
-  const [question, setQuestion] = useState('');
-  const [result, setResult] = useState([]);
-  const [recentHistory, setRecentHistory] = useState(JSON.parse(localStorage.getItem('history')));
-  const [selectedHistory, setSelectedHistory] = useState('')
-  const scrollToAns = useRef();
-  const [loader, setLoader] = useState(false);
+  const [question, setQuestion] = useState("")
+  const [result, setResult] = useState([])
+  const [recentHistory, setRecentHistory] = useState(JSON.parse(localStorage.getItem("history")))
+  const [selectedHistory, setSelectedHistory] = useState("")
+  const scrollToAns = useRef()
+  const [loader, setLoader] = useState(false)
+  const [darkMode, setDarkMode] = useState("dark")
+  const [sidebarExpanded, setSidebarExpanded] = useState(true)
 
   const askQuestion = async () => {
     if (!question && !selectedHistory) {
@@ -18,118 +22,202 @@ function App() {
     }
 
     if (question) {
-      if (localStorage.getItem('history')) {
-        let history = JSON.parse(localStorage.getItem('history'))
-        history = history.slice(0,19);
+      if (localStorage.getItem("history")) {
+        let history = JSON.parse(localStorage.getItem("history"))
+        history = history.slice(0, 19)
         history = [question, ...history]
-        history = history.map((item)=>
-        item.charAt(0).toUpperCase()+item.slice(1).trim());
-       history = [...new Set(history)];
-        localStorage.setItem('history', JSON.stringify(history))
+        history = history.map((item) => item.charAt(0).toUpperCase() + item.slice(1).trim())
+        history = [...new Set(history)]
+        localStorage.setItem("history", JSON.stringify(history))
         setRecentHistory(history)
       } else {
-        localStorage.setItem('history', JSON.stringify([question]))
+        localStorage.setItem("history", JSON.stringify([question]))
         setRecentHistory([question])
       }
     }
 
     const payloadData = question ? question : selectedHistory
     const payload = {
-      "contents": [{
-        "parts": [{ "text": payloadData }]
-      }]
+      contents: [
+        {
+          parts: [{ text: payloadData }],
+        },
+      ],
     }
 
-    setLoader(true);
+    setLoader(true)
     let response = await fetch(URL, {
       method: "POST",
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     })
 
-    response = await response.json();
-    let dataString = response.candidates[0].content.parts[0].text;
-    dataString = dataString.split("* ");
+    response = await response.json()
+    let dataString = response.candidates[0].content.parts[0].text
+    dataString = dataString.split("* ")
     dataString = dataString.map((item) => item.trim())
 
-    // console.log(dataString);
-    setResult([...result, { type: 'q', text: question ? question : selectedHistory }, { type: 'a', text: dataString }])
-    setQuestion('')
+    setResult([...result, { type: "q", text: question ? question : selectedHistory }, { type: "a", text: dataString }])
+    setQuestion("")
 
     setTimeout(() => {
-      scrollToAns.current.scrollTop = scrollToAns.current.scrollHeight;
-    }, 500);
+      scrollToAns.current.scrollTop = scrollToAns.current.scrollHeight
+    }, 500)
 
     setLoader(false)
   }
 
   const isEnter = (event) => {
-    if (event.key == 'Enter') {
-      askQuestion();
+    if (event.key == "Enter") {
+      askQuestion()
     }
   }
 
   useEffect(() => {
-    console.log(selectedHistory);
-    askQuestion();
+    console.log(selectedHistory)
+    askQuestion()
   }, [selectedHistory])
 
-  // dark mode feature
-  const [darkMode,setDarkMode]=useState('dark');
-  useEffect(()=>{
-    console.log(darkMode);
-    if(darkMode=='dark'){
-      document.documentElement.classList.add('dark')
-    }else{
-      document.documentElement.classList.remove('dark')
+  useEffect(() => {
+    console.log(darkMode)
+    if (darkMode == "dark") {
+      document.documentElement.classList.add("dark")
+    } else {
+      document.documentElement.classList.remove("dark")
     }
-  },[darkMode])
+  }, [darkMode])
 
   return (
-    <div className='grid grid-cols-5 h-screen text-center bg-gradient-to-br from-slate-50 to-slate-100 dark:from-zinc-900 dark:to-zinc-800'>
-      <select onChange={(event)=>setDarkMode(event.target.value)} className='fixed z-50 text-white bottom-4 left-4 p-3 bg-gray-800 dark:bg-gray-700 rounded-lg shadow-lg border border-gray-600 hover:bg-gray-700 dark:hover:bg-gray-600 transition-colors'>
-        <option value="dark">Dark</option>
-        <option value="light">Light</option>
-      </select>
-      <RecentSearch recentHistory={recentHistory} setRecentHistory={setRecentHistory} setSelectedHistory={setSelectedHistory} />
-      <div className='col-span-4 p-10'>
-        <h1 className='text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 mb-8 animate-pulse'>
+    <div
+      className={`flex h-screen text-center transition-colors duration-300
+      ${
+        darkMode === "dark"
+          ? "bg-gradient-to-br from-zinc-900 to-zinc-800"
+          : "bg-gradient-to-br from-slate-50 to-slate-100"
+      }`}
+    >
+      <RecentSearch
+        recentHistory={recentHistory}
+        setRecentHistory={setRecentHistory}
+        setSelectedHistory={setSelectedHistory}
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
+        sidebarExpanded={sidebarExpanded}
+        setSidebarExpanded={setSidebarExpanded}
+      />
+
+      <div
+        className={`flex-1 p-3 sm:p-6 lg:p-10 relative transition-all duration-300 ${
+          sidebarExpanded ? "ml-64 sm:ml-80" : "ml-16"
+        }`}
+      >
+        <h1
+          className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 mb-4 sm:mb-6 lg:mb-8 leading-tight transition-all duration-300 hover:scale-105`}
+        >
           Hello User, Ask me Anything
         </h1>
-        {
-          loader ?
-            <div role="status" className="flex justify-center items-center py-8">
-              <div className="flex items-center gap-3 bg-white/80 dark:bg-zinc-800/80 backdrop-blur-sm px-6 py-3 rounded-full shadow-lg">
-                <svg aria-hidden="true" className="w-6 h-6 text-gray-300 animate-spin dark:text-gray-600 fill-purple-600" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor" />
-                <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill" />
-              </svg>
-                <span className="text-gray-600 dark:text-gray-300 font-medium">Thinking...</span>
-              </div>
-            </div> : null
-        }
 
-        <div ref={scrollToAns} className='container h-96 overflow-y-auto mb-6 px-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-zinc-600 scrollbar-track-transparent'>
-          <div className='dark:text-zinc-300 text-zinc-800 space-y-4'>
-            <ul>
-              {
-                result.map((item, index) => (
-                  <QuestionAnswer key={index} item={item} index={index}/>
-                ))
-              }
-            </ul>
+        {loader ? (
+          <div role="status" className="flex justify-center items-center py-4 sm:py-8">
+            <div className="flex items-center gap-2 sm:gap-4 bg-white/95 dark:bg-zinc-800/95 backdrop-blur-md px-4 sm:px-8 py-4 sm:py-6 rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-200/50 dark:border-zinc-700/50 animate-pulse">
+              <div className="relative">
+                <svg
+                  aria-hidden="true"
+                  className="w-6 h-6 sm:w-8 sm:h-8 text-gray-200 animate-spin dark:text-gray-600 fill-indigo-600"
+                  viewBox="0 0 100 101"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 90.9186 27.9921 90.9186 50.5908C90.9186 73.1895 72.5987 91.5094 50 91.5094C27.4013 91.5094 9.08144 73.1895 9.08144 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                    fill="currentFill"
+                  />
+                </svg>
+                <div className="absolute inset-0 rounded-full bg-indigo-600/20 animate-ping"></div>
+              </div>
+              <div className="flex flex-col items-start">
+                <span className="text-gray-700 dark:text-gray-200 font-semibold text-sm sm:text-lg">
+                  AI is thinking...
+                </span>
+                <div className="flex gap-1 mt-1 sm:mt-2">
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-indigo-600 rounded-full animate-bounce"></div>
+                  <div
+                    className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-purple-600 rounded-full animate-bounce"
+                    style={{ animationDelay: "0.1s" }}
+                  ></div>
+                  <div
+                    className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-pink-600 rounded-full animate-bounce"
+                    style={{ animationDelay: "0.2s" }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        <div
+          ref={scrollToAns}
+          className="flex-1 overflow-y-auto mb-4 px-2 sm:px-4 scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-zinc-500 scrollbar-track-gray-100 dark:scrollbar-track-zinc-800 rounded-xl max-h-[calc(100vh-280px)]"
+          style={{ paddingBottom: "160px" }}
+        >
+          <div className="dark:text-zinc-200 text-zinc-700 space-y-4 transition-all duration-500 ease-in-out">
+            <div className="space-y-6">
+              {result.map((item, index) => (
+                <div
+                  key={index}
+                  className="animate-fadeInUp opacity-0 transform translate-y-4"
+                  style={{
+                    animation: `fadeInUp 0.6s ease-out ${index * 0.1}s forwards`,
+                  }}
+                >
+                  <QuestionAnswer item={item} index={index} />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-        
-        <div className='fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-white/90 dark:bg-zinc-800/90 backdrop-blur-sm w-1/2 p-2 dark:text-white text-zinc-800 rounded-2xl border border-gray-200 dark:border-zinc-600 flex h-16 shadow-2xl'>
-          <input 
-            type="text" 
-            value={question}
-            onKeyDown={isEnter}
-            onChange={(event) => setQuestion(event.target.value)} 
-            className='w-full h-full px-4 py-2 outline-none bg-transparent dark:text-white text-zinc-800 placeholder-gray-400 dark:placeholder-gray-500' 
-            placeholder='Ask me anything' 
-          />
-          <button onClick={askQuestion} className='px-6 py-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-xl hover:from-purple-700 hover:to-blue-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:scale-105'>Ask</button>
+
+        <div
+          className="fixed bottom-0 right-0 p-2 sm:p-4 md:p-6 transition-all duration-300 z-20"
+          style={{
+            left: sidebarExpanded ? "256px" : "64px",
+          }}
+        >
+          <div className="max-w-4xl mx-auto">
+            <div
+              className={`backdrop-blur-md p-2 sm:p-3 rounded-2xl sm:rounded-3xl border shadow-2xl transition-all duration-300 hover:shadow-3xl
+              ${
+                darkMode === "dark"
+                  ? "bg-zinc-800/95 border-zinc-600/60 shadow-black/30"
+                  : "bg-white/95 border-gray-200/60 shadow-black/10"
+              }`}
+            >
+              <div className="flex items-center gap-2 sm:gap-3">
+                <input
+                  type="text"
+                  value={question}
+                  onKeyDown={isEnter}
+                  onChange={(event) => setQuestion(event.target.value)}
+                  className={`flex-1 h-10 sm:h-12 px-3 sm:px-5 py-2 sm:py-3 outline-none bg-transparent text-sm sm:text-base font-medium rounded-xl sm:rounded-2xl transition-all duration-200 focus:scale-[1.01]
+                    ${
+                      darkMode === "dark"
+                        ? "text-white placeholder-gray-400 focus:bg-zinc-700/50"
+                        : "text-zinc-800 placeholder-gray-500 focus:bg-gray-50/50"
+                    }`}
+                  placeholder="Ask me anything..."
+                />
+                <button
+                  onClick={askQuestion}
+                  className="h-10 sm:h-12 px-4 sm:px-6 md:px-8 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl sm:rounded-2xl font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 text-xs sm:text-sm md:text-base whitespace-nowrap flex items-center justify-center min-w-[60px] sm:min-w-[80px] group"
+                >
+                  <span className="group-hover:scale-110 transition-transform duration-200">Ask</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
