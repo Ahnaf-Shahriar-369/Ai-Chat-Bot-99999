@@ -88,11 +88,11 @@ function App() {
 
   return (
     <div
-      className={`flex h-screen text-center transition-colors duration-300
+      className={`flex h-screen text-center transition-all duration-500 ease-in-out
       ${
         darkMode === "dark"
-          ? "bg-gradient-to-br from-zinc-900 to-zinc-800"
-          : "bg-gradient-to-br from-slate-50 to-slate-100"
+          ? "bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-900"
+          : "bg-gradient-to-br from-slate-50 via-white to-slate-100"
       }`}
     >
       <RecentSearch
@@ -106,19 +106,19 @@ function App() {
       />
 
       <div
-        className={`flex-1 p-3 sm:p-6 lg:p-10 relative transition-all duration-300 ${
-          sidebarExpanded ? "ml-64 sm:ml-80" : "ml-16"
+        className={`flex-1 p-3 sm:p-6 lg:p-10 relative transition-all duration-700 ease-in-out transform ${
+          sidebarExpanded ? "ml-64 sm:ml-80 scale-100" : "ml-16 scale-[1.02]"
         }`}
       >
         <h1
-          className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 mb-4 sm:mb-6 lg:mb-8 leading-tight transition-all duration-300 hover:scale-105`}
+          className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 mb-4 sm:mb-6 lg:mb-8 leading-tight transition-all duration-500 hover:scale-105 animate-pulse hover:animate-none cursor-default`}
         >
-          Hello User, Ask me Anything
+          Hello User
         </h1>
 
         {loader ? (
-          <div role="status" className="flex justify-center items-center py-4 sm:py-8">
-            <div className="flex items-center gap-2 sm:gap-4 bg-white/95 dark:bg-zinc-800/95 backdrop-blur-md px-4 sm:px-8 py-4 sm:py-6 rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-200/50 dark:border-zinc-700/50 animate-pulse">
+          <div role="status" className="flex justify-center items-center py-4 sm:py-8 animate-fadeIn">
+            <div className="flex items-center gap-2 sm:gap-4 bg-white/95 dark:bg-zinc-800/95 backdrop-blur-md px-4 sm:px-8 py-4 sm:py-6 rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-200/50 dark:border-zinc-700/50 animate-bounce-slow hover:animate-pulse transition-all duration-300 hover:scale-105">
               <div className="relative">
                 <svg
                   aria-hidden="true"
@@ -137,9 +137,10 @@ function App() {
                   />
                 </svg>
                 <div className="absolute inset-0 rounded-full bg-indigo-600/20 animate-ping"></div>
+                <div className="absolute inset-0 rounded-full bg-purple-600/10 animate-ping"></div>
               </div>
               <div className="flex flex-col items-start">
-                <span className="text-gray-700 dark:text-gray-200 font-semibold text-sm sm:text-lg">
+                <span className="text-gray-700 dark:text-gray-200 font-semibold text-sm sm:text-lg animate-pulse">
                   AI is thinking...
                 </span>
                 <div className="flex gap-1 mt-1 sm:mt-2">
@@ -160,17 +161,17 @@ function App() {
 
         <div
           ref={scrollToAns}
-          className="flex-1 overflow-y-auto mb-4 px-2 sm:px-4 scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-zinc-500 scrollbar-track-gray-100 dark:scrollbar-track-zinc-800 rounded-xl max-h-[calc(100vh-280px)]"
+          className="flex-1 overflow-y-auto mb-4 px-2 sm:px-4 scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-zinc-500 scrollbar-track-gray-100 dark:scrollbar-track-zinc-800 rounded-xl max-h-[calc(100vh-280px)] transition-all duration-300 hover:scrollbar-thumb-indigo-500"
           style={{ paddingBottom: "160px" }}
         >
-          <div className="dark:text-zinc-200 text-zinc-700 space-y-4 transition-all duration-500 ease-in-out">
+          <div className="dark:text-zinc-200 text-zinc-700 space-y-4 transition-all duration-700 ease-in-out">
             <div className="space-y-6">
               {result.map((item, index) => (
                 <div
                   key={index}
-                  className="animate-fadeInUp opacity-0 transform translate-y-4"
+                  className="animate-fadeInUp opacity-0 transform translate-y-8 hover:scale-[1.01] transition-all duration-300"
                   style={{
-                    animation: `fadeInUp 0.6s ease-out ${index * 0.1}s forwards`,
+                    animation: `fadeInUp 0.8s ease-out ${index * 0.15}s forwards`,
                   }}
                 >
                   <QuestionAnswer item={item} index={index} />
@@ -181,18 +182,18 @@ function App() {
         </div>
 
         <div
-          className="fixed bottom-0 right-0 p-2 sm:p-4 md:p-6 transition-all duration-300 z-20"
+          className="fixed bottom-0 right-0 p-2 sm:p-4 md:p-6 transition-all duration-700 ease-in-out z-20 transform hover:scale-[1.01]"
           style={{
             left: sidebarExpanded ? "256px" : "64px",
           }}
         >
           <div className="max-w-4xl mx-auto">
             <div
-              className={`backdrop-blur-md p-2 sm:p-3 rounded-2xl sm:rounded-3xl border shadow-2xl transition-all duration-300 hover:shadow-3xl
+              className={`backdrop-blur-md p-2 sm:p-3 rounded-2xl sm:rounded-3xl border shadow-2xl transition-all duration-500 hover:shadow-3xl transform hover:scale-[1.02] hover:-translate-y-1
               ${
                 darkMode === "dark"
-                  ? "bg-zinc-800/95 border-zinc-600/60 shadow-black/30"
-                  : "bg-white/95 border-gray-200/60 shadow-black/10"
+                  ? "bg-zinc-800/95 border-zinc-600/60 shadow-black/30 hover:bg-zinc-800/98"
+                  : "bg-white/95 border-gray-200/60 shadow-black/10 hover:bg-white/98"
               }`}
             >
               <div className="flex items-center gap-2 sm:gap-3">
@@ -201,19 +202,20 @@ function App() {
                   value={question}
                   onKeyDown={isEnter}
                   onChange={(event) => setQuestion(event.target.value)}
-                  className={`flex-1 h-10 sm:h-12 px-3 sm:px-5 py-2 sm:py-3 outline-none bg-transparent text-sm sm:text-base font-medium rounded-xl sm:rounded-2xl transition-all duration-200 focus:scale-[1.01]
+                  className={`flex-1 h-10 sm:h-12 px-3 sm:px-5 py-2 sm:py-3 outline-none bg-transparent text-sm sm:text-base font-medium rounded-xl sm:rounded-2xl transition-all duration-300 focus:scale-[1.02] focus:shadow-lg
                     ${
                       darkMode === "dark"
-                        ? "text-white placeholder-gray-400 focus:bg-zinc-700/50"
-                        : "text-zinc-800 placeholder-gray-500 focus:bg-gray-50/50"
+                        ? "text-white placeholder-gray-400 focus:bg-zinc-700/50 focus:ring-2 focus:ring-indigo-500/50"
+                        : "text-zinc-800 placeholder-gray-500 focus:bg-gray-50/50 focus:ring-2 focus:ring-indigo-500/50"
                     }`}
                   placeholder="Ask me anything..."
                 />
                 <button
                   onClick={askQuestion}
-                  className="h-10 sm:h-12 px-4 sm:px-6 md:px-8 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl sm:rounded-2xl font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 text-xs sm:text-sm md:text-base whitespace-nowrap flex items-center justify-center min-w-[60px] sm:min-w-[80px] group"
+                  className="h-10 sm:h-12 px-4 sm:px-6 md:px-8 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 text-white rounded-xl sm:rounded-2xl font-semibold shadow-lg hover:shadow-2xl transform hover:scale-[1.05] active:scale-[0.95] transition-all duration-300 text-xs sm:text-sm md:text-base whitespace-nowrap flex items-center justify-center min-w-[60px] sm:min-w-[80px] group relative overflow-hidden"
                 >
-                  <span className="group-hover:scale-110 transition-transform duration-200">Ask</span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
+                  <span className="group-hover:scale-110 transition-transform duration-300 relative z-10">Ask</span>
                 </button>
               </div>
             </div>
