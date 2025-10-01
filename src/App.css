@@ -1,216 +1,109 @@
-/* App-specific styles */
-.container {
-  margin: 0 auto;
-}
-
-/* Custom scrollbar styles */
-.scrollbar-thin {
-  scrollbar-width: thin;
-}
-
-.scrollbar-thumb-gray-300 {
-  scrollbar-color: #d1d5db transparent;
-}
-
-.dark .scrollbar-thumb-zinc-600 {
-  scrollbar-color: #52525b transparent;
-}
-
-.scrollbar-track-transparent {
-  scrollbar-color: inherit transparent;
-}
-
-/* Webkit scrollbar styles for better browser support */
-.container::-webkit-scrollbar {
-  width: 6px;
-}
-
-.container::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.container::-webkit-scrollbar-thumb {
-  background-color: #d1d5db;
-  border-radius: 3px;
-}
-
-.dark .container::-webkit-scrollbar-thumb {
-  background-color: #52525b;
-}
-
-/* Enhanced fadeInUp animation with more dramatic effect */
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(30px) scale(0.95);
-    filter: blur(3px);
+    transform: translateY(2rem);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
+    transform: translateY(0);
   }
 }
 
-.animate-fadeInUp {
-  animation: fadeInUp 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-}
-
-/* Enhanced text reveal animation with smoother transitions */
-@keyframes textReveal {
-  from {
-    opacity: 0;
-    transform: translateY(15px) scale(0.98);
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
-}
-
-.animate-textReveal {
-  animation: textReveal 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-}
-
-/* Enhanced pulse animation with more subtle effect */
-@keyframes gentlePulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.03);
-  }
-}
-
-.animate-gentlePulse {
-  animation: gentlePulse 2.5s ease-in-out infinite;
-}
-
-/* Added new fadeIn animation for smooth element appearances */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: scale(0.95);
   }
   to {
     opacity: 1;
-    transform: scale(1);
   }
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.5s ease-out forwards;
+  animation: fadeIn 0.3s ease-in-out;
 }
 
-/* Added bounce-slow animation for loading indicators */
-@keyframes bounce-slow {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+.animate-fadeInUp {
+  animation: fadeInUp 0.8s ease-out forwards;
 }
 
 .animate-bounce-slow {
-  animation: bounce-slow 1.5s ease-in-out infinite;
+  animation: bounce 2s infinite;
 }
 
-/* Added shimmer effect for interactive elements */
-@keyframes shimmer {
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(-5%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+@keyframes gradient {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient 3s ease infinite;
+}
+
+@keyframes ripple {
   0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-.animate-shimmer {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
-}
-
-/* Added glow effect for buttons and interactive elements */
-@keyframes glow {
-  0%,
-  100% {
-    box-shadow: 0 0 5px rgba(99, 102, 241, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 20px rgba(99, 102, 241, 0.6), 0 0 30px rgba(99, 102, 241, 0.4);
-  }
-}
-
-.animate-glow {
-  animation: glow 2s ease-in-out infinite;
-}
-
-/* Added slide-in animations for sidebar transitions */
-@keyframes slideInLeft {
-  from {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
+    transform: scale(0);
     opacity: 1;
   }
-}
-
-.animate-slideInLeft {
-  animation: slideInLeft 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-}
-
-@keyframes slideOutLeft {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(-100%);
+  100% {
+    transform: scale(4);
     opacity: 0;
   }
 }
 
-.animate-slideOutLeft {
-  animation: slideOutLeft 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+.animate-ripple {
+  animation: ripple 0.6s ease-out;
 }
 
-/* Added floating animation for decorative elements */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
+html {
+  scroll-behavior: smooth;
 }
 
-.animate-float {
-  animation: float 3s ease-in-out infinite;
+/* Added custom scrollbar styles */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-/* Added typewriter effect for text animations */
-@keyframes typewriter {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
+.scrollbar-thin::-webkit-scrollbar-track {
+  border-radius: 10px;
 }
 
-.animate-typewriter {
-  overflow: hidden;
-  white-space: nowrap;
-  animation: typewriter 2s steps(40, end) forwards;
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  width: 8px;
+}
+
+/* Added selection styles */
+::selection {
+  background-color: rgba(6, 182, 212, 0.3);
+  color: inherit;
+}
+
+/* Added focus visible styles for accessibility */
+*:focus-visible {
+  outline: 2px solid rgb(6, 182, 212);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
